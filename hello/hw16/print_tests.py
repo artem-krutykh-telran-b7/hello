@@ -37,9 +37,13 @@ unittest_print.print_test(
     hw16.validate_expr("((a+20* )(10 - c12) // 1000) ** 3 *-10"),
 )
 unittest_print.print_test(
-    "double minus",
-    None,
-    hw16.validate_expr("(a+20* (10 -- c12) // 1000) ** 3 *-10"),
+    "double minus is binary minus and negative operand",
+    (
+        "a--b",
+        ["a", "-b"],
+        ["", "-", ""],
+    ),
+    hw16.validate_expr("a--b"),
 )
 unittest_print.print_test(
     "invalid name",
@@ -66,6 +70,16 @@ unittest_print.print_test(
     "grouped operands",
     ("a+b", ["a", "b"], ["", "+", ""]),
     hw16.validate_expr(" ((a) + (b)) "),
+)
+unittest_print.print_test(
+    "whitespace between parentheses",
+    ("a-b*3", ["a", "b", "3"], ["", "-", "*", ""]),
+    hw16.validate_expr(" ( (a - b)*3 ) "),
+)
+unittest_print.print_test(
+    "tab carriage return and backspace whitespace",
+    ("a-b*3", ["a", "b", "3"], ["", "-", "*", ""]),
+    hw16.validate_expr("\b(\t(a\r-\tb)\b)*3"),
 )
 unittest_print.print_test(
     "unary minus after another operator",

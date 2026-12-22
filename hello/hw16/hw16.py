@@ -1,11 +1,16 @@
 import re
 
 
-OPERAND_PATTERN = r"\(* *-?(?:\d+(?:\.\d+)?|[a-zA-Z_]\w*) *\)*"
 OPERAND_VALUE_PATTERN = r"-?(?:\d+(?:\.\d+)?|[a-zA-Z_]\w*)"
+TOKEN_OPERAND_PATTERN = r"(?<![\w)])" + OPERAND_VALUE_PATTERN
 OPERATOR_PATTERN = r"//|\*\*|[+\-*/%]"
-OPERAND_VALUE_REGEX = re.compile(OPERAND_VALUE_PATTERN)
-OPERATOR_REGEX = re.compile(OPERATOR_PATTERN)
+WHITESPACE_PATTERN = r"[\s\x08]"
+FULL_OPERAND_PATTERN = (
+    rf"(?:{WHITESPACE_PATTERN}*\({WHITESPACE_PATTERN}*)*"
+    rf"{OPERAND_VALUE_PATTERN}"
+    rf"(?:{WHITESPACE_PATTERN}*\){WHITESPACE_PATTERN}*)*"
+)
+TOKEN_PATTERN = rf"\(*({TOKEN_OPERAND_PATTERN})\)*|({OPERATOR_PATTERN})"
 
 
 def __has_balanced_parentheses(expression: str) -> bool:
@@ -21,48 +26,23 @@ def __has_balanced_parentheses(expression: str) -> bool:
     return balance == 0
 
 
-def __get_operands_and_operators(
-    expression: str,
-) -> tuple[list[str], list[str], bool]:
-    operands: list[str] = []
-    operators = [""]
-    index = 0
-    expecting_operand = True
-
-    while index < len(expression):
-        if expecting_operand:
-            match = OPERAND_VALUE_REGEX.match(expression, index)
-            if match is not None:
-                operands.append(match.group())
-                index = match.end()
-                expecting_operand = False
-        else:
-            match = OPERATOR_REGEX.match(expression, index)
-            if match is not None:
-                operators.append(match.group())
-                index = match.end()
-                expecting_operand = True
-        if match is None:
-            break
-
-    operators.append("")
-    parsed_all = index == len(expression) and not expecting_operand
-    return operands, operators, parsed_all
-
-
 def validate_expr(expr: str) -> tuple[str, list[str], list[str]] | None:
     result: tuple[str, list[str], list[str]] | None = None
-    pattern = rf" *{OPERAND_PATTERN}(?: *(?:{OPERATOR_PATTERN}) *{OPERAND_PATTERN})* *"
-    compact_expression = expr.replace(" ", "")
+    pattern = (
+        rf"{WHITESPACE_PATTERN}*{FULL_OPERAND_PATTERN}"
+        rf"(?:{WHITESPACE_PATTERN}*(?:{OPERATOR_PATTERN})"
+        rf"{WHITESPACE_PATTERN}*{FULL_OPERAND_PATTERN})*{WHITESPACE_PATTERN}*"
+    )
+    normalized_expression = re.sub(WHITESPACE_PATTERN, "", expr)
+    compact_expression = re.sub(r"[()]", "", normalized_expression)
 
     if (
         __has_balanced_parentheses(expr)
-        and "--" not in compact_expression
         and re.fullmatch(pattern, expr) is not None
     ):
-        expression = compact_expression.replace("(", "").replace(")", "")
-        operands, operators, parsed_all = __get_operands_and_operators(expression)
-        if parsed_all and len(operators) == len(operands) + 1:
-            result = (expression, operands, operators)
+        tokens = re.findall(TOKEN_PATTERN, normalized_expression)
+        operands = [operand for operand, _ in tokens if operand]
+        operators = [""] + [operator for _, operator in tokens if operator] + [""]
+        result = (compact_expression, operands, operators)
 
     return result
