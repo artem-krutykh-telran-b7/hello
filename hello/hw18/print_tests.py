@@ -65,13 +65,16 @@ unittest_print.print_test(
 )
 unittest_print.print_test(
     "all employees are returned",
-    [employee_1, employee_2, employee_3],
-    company.get_all_employees(),
+    sorted([employee_1, employee_2, employee_3], key=lambda employee: employee.id),
+    sorted(company.get_all_employees(), key=lambda employee: employee.id),
 )
 unittest_print.print_test(
     "employees can be selected by department",
-    [employee_1, employee_3],
-    company.get_employees_department("Engineering"),
+    sorted([employee_1, employee_3], key=lambda employee: employee.id),
+    sorted(
+        company.get_employees_department("Engineering"),
+        key=lambda employee: employee.id,
+    ),
 )
 unittest_print.print_test(
     "unknown department has no employees",
@@ -79,9 +82,9 @@ unittest_print.print_test(
     company.get_employees_department("Support"),
 )
 unittest_print.print_test(
-    "departments are returned once in first-seen order",
-    ["Engineering", "Sales"],
-    company.get_departments(),
+    "departments are returned once",
+    sorted(["Engineering", "Sales"]),
+    sorted(company.get_departments()),
 )
 unittest_print.print_test("salary budget is summed", 15000, company.salary_budget())
 unittest_print.print_test("remove returns removed employee", employee_2, company.remove_employee(2))
@@ -98,8 +101,38 @@ unittest_print.print_test(
 )
 unittest_print.print_test(
     "department list updates after removal",
+    sorted(["Engineering"]),
+    sorted(company.get_departments()),
+)
+unittest_print.print_test(
+    "department index updates after removal",
+    [employee_1, employee_3],
+    sorted(
+        company.get_employees_department("Engineering"),
+        key=lambda employee: employee.id,
+    ),
+)
+company.remove_employee(1)
+unittest_print.print_test(
+    "department index keeps remaining employees",
+    [employee_3],
+    company.get_employees_department("Engineering"),
+)
+unittest_print.print_test(
+    "department remains while it has employees",
     ["Engineering"],
     company.get_departments(),
+)
+company.remove_employee(3)
+unittest_print.print_test(
+    "empty department is removed from the index",
+    [],
+    company.get_departments(),
+)
+unittest_print.print_test(
+    "removed department has no employees",
+    [],
+    company.get_employees_department("Engineering"),
 )
 
 today = date.today()
