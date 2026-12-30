@@ -51,8 +51,12 @@ for employee in employees:
 
 unittest_print.print_test(
     "salary range predicate finds matching employees",
-    [employees[0], employees[2]],
-    company.find_employees(lambda employee: 10000 <= employee.salary <= 15000),
+    sorted([employees[0], employees[2]]),
+    sorted(
+        company.find_employees(
+            lambda employee: 10000 <= employee.salary <= 15000
+        )
+    ),
 )
 unittest_print.print_test(
     "predicate with no matches returns empty list",
@@ -144,9 +148,9 @@ unittest_print.print_test(
 )
 unittest_print.print_test(
     "department index contains updated employee values",
-    [(1, 12000), (2, 22000), (3, 15000)],
+    [(1, 12000, 12000), (2, 22000, 24625), (3, 15000, 15000)],
     sorted(
-        (employee.id, employee.salary)
+        (employee.id, employee.salary, employee.compute_salary())
         for employee in company.get_employees_department("Audit")
     ),
 )
@@ -176,8 +180,8 @@ age_30_employee = Employee(
 company.add_employee(age_30_employee)
 unittest_print.print_test(
     "closed age range includes both bounds",
-    [age_30_employee],
-    company.get_employees_age(30, 30),
+    sorted([age_30_employee]),
+    sorted(company.get_employees_age(30, 30)),
 )
 unittest_print.print_test(
     "age range with no matching employees returns empty list",
